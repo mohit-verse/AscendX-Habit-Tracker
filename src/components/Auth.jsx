@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase, supabaseAdmin } from '../utils/supabase';
-import { Flame, ArrowRight, Loader2, Check, Zap } from 'lucide-react';
-import { habitColors } from '../utils/colors';
-import { format } from 'date-fns';
+import { Flame, ArrowRight, Loader2 } from 'lucide-react';
 
 export function Auth({ onSession }) {
     const [email, setEmail] = useState('');
@@ -136,8 +134,6 @@ export function Auth({ onSession }) {
                     </div>
                 </div>
 
-                {/* Right Side / Mobile Bottom: Today's Quick Check (ONLY on Mobile) */}
-                <MobileQuickHabits />
             </div>
         </div>
     );
