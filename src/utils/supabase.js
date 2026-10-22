@@ -1,32 +1,26 @@
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl =
-    import.meta.env.VITE_SUPABASE_URL ||
-    import.meta.env.SUPABASE_URL ||
-    'https://placeholder-url.supabase.co';
+    import.meta.env.VITE_SUPABASE_URL ??
+    import.meta.env.SUPABASE_URL;
 
 const supabaseKey =
-    import.meta.env.VITE_SUPABASE_ANON_KEY ||
-    import.meta.env.SUPABASE_ANON_KEY ||
-    'placeholder-anon-key';
+    import.meta.env.VITE_SUPABASE_ANON_KEY ??
+    import.meta.env.SUPABASE_ANON_KEY;
 
-const serviceRoleKey =
-    import.meta.env.SUPABASE_SERVICE_ROLE_KEY ||
-    import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY;
+if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+        'Missing Supabase environment variables. In Vercel, set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY for the frontend. Keep SUPABASE_SERVICE_ROLE_KEY only on the server.'
+    );
+}
 
-export const supabase = createClient(
-    supabaseUrl,
-    supabaseKey
-);
+export const supabase = createClient(supabaseUrl, supabaseKey, {
+    auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+    },
+});
 
-// Admin client should never run in the browser. The service role key is a secret and
-// must only be used on a secure server-side route or backend environment.
-export const supabaseAdmin =
-    typeof window === 'undefined' && serviceRoleKey
-        ? createClient(supabaseUrl, serviceRoleKey, {
-            auth: {
-                autoRefreshToken: false,
-                persistSession: false
-            }
-        })
-        : null;
+// Service role key is a secret and should never be used in the browser.
+// Only use it in server-side code or serverless functions.
+export const supabaseAdmin = null;
